@@ -1,0 +1,440 @@
+<title>Anna to $1M ARR planner</title>
+<style>
+  :root{
+    --bg:#F4F6F2; --panel:#FFFFFF; --panel-2:#FBFCFA;
+    --ink:#22302A; --ink-2:#54655C; --ink-3:#8A9A90;
+    --line:#E3E8E2; --line-2:#EEF1EC;
+    --accent:#3E7D5A; --accent-soft:#E7F0EA;
+    --good:#3E7D5A; --warn:#C08A2E; --bad:#C15A47;
+    /* channel hues */
+    --c-organic:#3E7D5A; --c-creator:#4E8FA6; --c-inherent:#C9A227;
+    --c-referral:#9B6BB0; --c-aeo:#7E9AA8; --c-paid:#C97D70;
+    --shadow:0 1px 2px rgba(30,45,38,.05), 0 8px 24px -12px rgba(30,45,38,.14);
+    --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#111915; --panel:#18211C; --panel-2:#141c18;
+      --ink:#E8EEE9; --ink-2:#A6B6AC; --ink-3:#6E8177;
+      --line:#28332C; --line-2:#212b25;
+      --accent:#6FB58C; --accent-soft:#1d2c24;
+      --good:#6FB58C; --warn:#D9AE63; --bad:#E08573;
+      --c-organic:#5FA97D; --c-creator:#6FB0C6; --c-inherent:#D9B84A;
+      --c-referral:#B98FCB; --c-aeo:#9DB6C2; --c-paid:#E0917F;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#111915; --panel:#18211C; --panel-2:#141c18;
+    --ink:#E8EEE9; --ink-2:#A6B6AC; --ink-3:#6E8177;
+    --line:#28332C; --line-2:#212b25;
+    --accent:#6FB58C; --accent-soft:#1d2c24;
+    --good:#6FB58C; --warn:#D9AE63; --bad:#E08573;
+    --c-organic:#5FA97D; --c-creator:#6FB0C6; --c-inherent:#D9B84A;
+    --c-referral:#B98FCB; --c-aeo:#9DB6C2; --c-paid:#E0917F;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.6);
+  }
+  :root[data-theme="light"]{
+    --bg:#F4F6F2; --panel:#FFFFFF; --panel-2:#FBFCFA;
+    --ink:#22302A; --ink-2:#54655C; --ink-3:#8A9A90;
+    --line:#E3E8E2; --line-2:#EEF1EC;
+    --accent:#3E7D5A; --accent-soft:#E7F0EA;
+    --good:#3E7D5A; --warn:#C08A2E; --bad:#C15A47;
+    --c-organic:#3E7D5A; --c-creator:#4E8FA6; --c-inherent:#C9A227;
+    --c-referral:#9B6BB0; --c-aeo:#7E9AA8; --c-paid:#C97D70;
+    --shadow:0 1px 2px rgba(30,45,38,.05), 0 8px 24px -12px rgba(30,45,38,.14);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0}
+  .app{background:var(--bg);color:var(--ink);font-family:var(--sans);min-height:100vh;
+    -webkit-font-smoothing:antialiased;line-height:1.5;padding:22px clamp(14px,3vw,34px) 60px}
+  .wrap{max-width:1240px;margin:0 auto}
+
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;flex-direction:column;gap:5px}
+  .brand .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--accent);font-weight:600}
+  h1{font-size:clamp(20px,2.4vw,27px);margin:0;letter-spacing:-.015em;text-wrap:balance;font-weight:650}
+  .brand p{margin:0;color:var(--ink-2);font-size:13.5px;max-width:60ch}
+  .theme-btn{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:var(--ink-2);
+    background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px}
+  .theme-btn:hover{border-color:var(--accent);color:var(--ink)}
+
+  .layout{display:grid;grid-template-columns:minmax(270px,320px) 1fr;gap:22px;align-items:start}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}
+    .controls{order:2} .results{order:1}}
+
+  /* ---- controls ---- */
+  .controls{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+    padding:6px 16px 16px;position:sticky;top:14px}
+  @media (max-width:860px){.controls{position:static}}
+  .grp{padding:14px 0;border-bottom:1px solid var(--line-2)}
+  .grp:last-child{border-bottom:0}
+  .grp>.g-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-3);font-weight:600;margin-bottom:10px}
+  .ctrl{margin:13px 0}
+  .ctrl .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
+  .ctrl .name{font-size:12.5px;color:var(--ink-2)}
+  .ctrl .val{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--ink);
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;
+    background:var(--line);outline:none;cursor:pointer;margin:2px 0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+    background:var(--accent);border:2px solid var(--panel);box-shadow:0 0 0 1px var(--accent);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--accent);
+    border:2px solid var(--panel);box-shadow:0 0 0 1px var(--accent);cursor:pointer}
+  input[type=range]:focus-visible{box-shadow:0 0 0 3px var(--accent-soft)}
+  .btnrow{display:flex;gap:8px;margin-top:16px}
+  .btn{flex:1;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;padding:9px 10px;border-radius:8px;
+    border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);cursor:pointer}
+  .btn:hover{border-color:var(--accent);color:var(--ink)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary:hover{filter:brightness(1.05)}
+
+  /* ---- results ---- */
+  .results{display:flex;flex-direction:column;gap:18px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media (max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 15px;
+    box-shadow:var(--shadow);display:flex;flex-direction:column;gap:3px;position:relative;overflow:hidden}
+  .stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  .stat .v{font-family:var(--mono);font-size:clamp(19px,2.5vw,25px);font-weight:650;letter-spacing:-.01em;
+    font-variant-numeric:tabular-nums;color:var(--ink)}
+  .stat .sub{font-size:11.5px;color:var(--ink-2)}
+  .stat.hero{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+  .stat.hero .v{color:var(--accent)}
+  .stat .rail{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+    padding:16px 18px 18px}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .card-head h2{font-size:14.5px;margin:0;font-weight:620;letter-spacing:-.01em}
+  .card-head .hint{font-size:12px;color:var(--ink-2)}
+  .toggle{display:inline-flex;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:2px}
+  .toggle button{font-family:var(--mono);font-size:11px;letter-spacing:.03em;border:0;background:transparent;
+    color:var(--ink-2);padding:5px 11px;border-radius:6px;cursor:pointer}
+  .toggle button.on{background:var(--accent);color:#fff}
+
+  .chart-wrap{position:relative;width:100%}
+  svg#chart{display:block;width:100%;height:auto;overflow:visible}
+  .legend{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-2)}
+  .lg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2)}
+  .lg .sw{width:11px;height:11px;border-radius:3px;flex:none}
+  .lg .n{font-family:var(--mono);font-size:11px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+  .tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);
+    border-radius:9px;box-shadow:var(--shadow);padding:9px 11px;font-size:12px;min-width:170px;opacity:0;
+    transition:opacity .09s;z-index:5}
+  .tip .th{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.05em;margin-bottom:6px;
+    display:flex;justify-content:space-between}
+  .tip .tr{display:flex;justify-content:space-between;gap:14px;padding:2px 0}
+  .tip .tr .lbl{display:flex;align-items:center;gap:6px;color:var(--ink-2)}
+  .tip .tr .lbl i{width:8px;height:8px;border-radius:2px;display:inline-block}
+  .tip .tr .num{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+  .tip .tr.tot{border-top:1px solid var(--line-2);margin-top:4px;padding-top:5px;font-weight:600}
+
+  .foot{font-size:12px;color:var(--ink-2);line-height:1.6}
+  .foot b{color:var(--ink);font-weight:600}
+  .gm .axis{fill:var(--ink-3);font-family:var(--mono);font-size:10px;font-variant-numeric:tabular-nums}
+  .gm .grid{stroke:var(--line-2)}
+  .gm .mlabel{fill:var(--ink-2);font-family:var(--mono);font-size:10px}
+  .gm .flag{fill:var(--accent);font-family:var(--mono);font-size:10.5px;font-weight:600}
+  .barseg{transition:opacity .1s}
+  .bargrp:hover .barseg{opacity:.82}
+</style>
+
+<div class="app"><div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="eyebrow">Anna &middot; Growth model</div>
+      <h1>What it takes to reach $1M ARR</h1>
+      <p>Drag the assumptions. The chart shows how many signups you need each month and which channel supplies them, the coral band is the paid-ads plug you're trying to shrink.</p>
+    </div>
+    <button class="theme-btn" id="theme" aria-label="Toggle light or dark theme">Theme</button>
+  </header>
+
+  <div class="layout">
+    <aside class="controls" id="controls"></aside>
+
+    <div class="results">
+      <div class="stats" id="stats"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Signups needed, by channel</h2>
+            <div class="hint" id="chart-hint"></div>
+          </div>
+          <div class="toggle" id="mode">
+            <button data-mode="abs" class="on">Signups</button>
+            <button data-mode="mix">Channel mix %</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chart" class="gm" viewBox="0 0 800 340" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Stacked bar chart of monthly signups by channel"></svg>
+          <div class="tip" id="tip"></div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <p class="foot" id="foot"></p>
+    </div>
+  </div>
+</div></div>
+
+<script>
+(function(){
+  "use strict";
+  // ---------- fixed (revenue-side) assumptions, mirrors the sheet ----------
+  const FIXED = { curPaying:17, pctMonthly:0.5, churn:0.06, price:20, annEff:16,
+    attach:0.55*0.55, uplift:10, referralLaunch:4, aeoAtStart:1, aeoG:0.10, aeoStartMonth:4, targetARR:1e6 };
+
+  // ---------- adjustable params ----------
+  const CTRLS = [
+    {g:"Revenue ramp", items:[
+      {k:"np1",   label:"New payers, month 1",        min:5,  max:120, step:1,   val:26,   fmt:v=>v.toFixed(0)},
+      {k:"growth",label:"New-payer growth (MoM)",     min:.1, max:2,   step:.05, val:1,    fmt:v=>(v*100).toFixed(0)+"%"},
+      {k:"conversion",label:"Conversion, signup&rarr;paid",min:.02,max:.2,  step:.005,val:.08,  fmt:v=>(v*100).toFixed(1)+"%"},
+    ]},
+    {g:"Organic & creator", items:[
+      {k:"organic1",label:"Organic + WoM, month 1",   min:0,  max:2500,step:10,  val:266,  fmt:v=>v.toFixed(0)},
+      {k:"organicG",label:"Organic monthly growth",   min:0,  max:.4,  step:.01, val:.08,  fmt:v=>(v*100).toFixed(0)+"%"},
+      {k:"creator1",label:"Creator, month 1",         min:0,  max:800, step:5,   val:17,   fmt:v=>v.toFixed(0)},
+      {k:"creatorG",label:"Creator monthly growth",   min:0,  max:.5,  step:.01, val:.10,  fmt:v=>(v*100).toFixed(0)+"%"},
+    ]},
+    {g:"Growth loops", items:[
+      {k:"inherentK",label:"Inherent virality (k)",   min:0,  max:.5,  step:.01, val:.15,  fmt:v=>v.toFixed(2)},
+      {k:"referralRate",label:"Referral rate / active user", min:0, max:.05, step:.002, val:.0144, fmt:v=>v.toFixed(3)},
+      {k:"seed",   label:"Seed signups (pre-launch)", min:0,  max:2000,step:10,  val:409,  fmt:v=>v.toFixed(0)},
+    ]},
+    {g:"Paid", items:[
+      {k:"costPerSignup",label:"Ad cost per signup",  min:4,  max:50,  step:.5,  val:13.33,fmt:v=>"$"+v.toFixed(2)},
+    ]},
+  ];
+  const P = {}; CTRLS.forEach(g=>g.items.forEach(c=>P[c.k]=c.val));
+
+  const CH = [
+    {k:"organic", name:"Organic + WoM", c:"--c-organic"},
+    {k:"creator", name:"Creator",       c:"--c-creator"},
+    {k:"inherent",name:"Inherent viral", c:"--c-inherent"},
+    {k:"referral",name:"Referral",      c:"--c-referral"},
+    {k:"aeo",     name:"AEO / GEO",      c:"--c-aeo"},
+    {k:"ads",     name:"Paid ads",       c:"--c-paid"},
+  ];
+
+  // ---------- the model (verified against the sheet) ----------
+  function compute(){
+    const p = Object.assign({}, FIXED, P);
+    const rows=[]; let prevM=p.curPaying, prevA=0, cum=0, m1=null; const hist=[];
+    for(let m=1;m<=24;m++){
+      const newPayers=p.np1*Math.pow(1+p.growth,m-1);
+      const newAnnual=newPayers*(1-p.pctMonthly), newMonthly=newPayers*p.pctMonthly;
+      const monthlyPayers=(m===1?p.curPaying*(1-p.churn):prevM*(1-p.churn))+newMonthly;
+      const annualPayers=(m===1?newAnnual:prevA+newAnnual);
+      prevM=monthlyPayers; prevA=annualPayers;
+      const mrr=monthlyPayers*p.price+annualPayers*p.annEff+(monthlyPayers+annualPayers)*p.attach*p.uplift;
+      const arr=mrr*12;
+      const signups=newPayers/p.conversion;
+      const organic=p.organic1*Math.pow(1+p.organicG,m-1);
+      const creator=p.creator1*Math.pow(1+p.creatorG,m-1);
+      const prior=(m===1?p.seed:hist[m-2]);
+      const inherent=prior*p.inherentK;
+      const referral=(m<p.referralLaunch?0:cum*p.referralRate);
+      const aeo=(m<p.aeoStartMonth?0:p.aeoAtStart*Math.pow(1+p.aeoG,m-p.aeoStartMonth));
+      const ads=Math.max(0,signups-organic-creator-inherent-referral-aeo);
+      rows.push({m,newPayers,arr,signups,organic,creator,inherent,referral,aeo,ads,adSpend:ads*p.costPerSignup});
+      hist.push(signups); cum+=signups;
+      if(m1===null&&arr>=p.targetARR) m1=m;
+    }
+    return {rows,m1};
+  }
+
+  // ---------- formatting ----------
+  const MONTHS=["Jul '26","Aug '26","Sep '26","Oct '26","Nov '26","Dec '26","Jan '27","Feb '27","Mar '27","Apr '27","May '27","Jun '27","Jul '27","Aug '27","Sep '27","Oct '27","Nov '27","Dec '27","Jan '28","Feb '28","Mar '28","Apr '28","May '28","Jun '28"];
+  function kfmt(n){ n=Math.round(n); if(Math.abs(n)>=1e6) return (n/1e6).toFixed(n>=1e7?0:1)+"M";
+    if(Math.abs(n)>=1e3) return (n/1e3).toFixed(n>=1e4?0:1)+"k"; return ""+n; }
+  function money(n){ n=Math.round(n); if(Math.abs(n)>=1e6) return "$"+(n/1e6).toFixed(2)+"M";
+    if(Math.abs(n)>=1e3) return "$"+(n/1e3).toFixed(0)+"k"; return "$"+n; }
+  function comma(n){ return Math.round(n).toLocaleString("en-US"); }
+  const cvar=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  // ---------- build controls ----------
+  const controls=document.getElementById("controls");
+  function buildControls(){
+    let html="";
+    CTRLS.forEach(g=>{
+      html+='<div class="grp"><div class="g-label">'+g.g+'</div>';
+      g.items.forEach(c=>{
+        html+='<div class="ctrl"><div class="row"><span class="name">'+c.label+
+          '</span><span class="val" id="v-'+c.k+'">'+c.fmt(c.val)+'</span></div>'+
+          '<input type="range" id="i-'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+c.val+'"></div>';
+      });
+      html+='</div>';
+    });
+    html+='<div class="btnrow"><button class="btn primary" id="reset">Reset to plan</button>'+
+          '<button class="btn" id="preset-agg">Aggressive</button></div>';
+    controls.innerHTML=html;
+    CTRLS.forEach(g=>g.items.forEach(c=>{
+      const inp=document.getElementById("i-"+c.k);
+      inp.addEventListener("input",()=>{ P[c.k]=parseFloat(inp.value);
+        document.getElementById("v-"+c.k).textContent=c.fmt(P[c.k]); render(); });
+    }));
+    document.getElementById("reset").addEventListener("click",()=>setAll(c=>c.val));
+    document.getElementById("preset-agg").addEventListener("click",()=>setAll(c=>({
+      conversion:.14, growth:1.3, organicG:.15, creatorG:.18, inherentK:.25, referralRate:.03, costPerSignup:9
+    })[c.k] ?? c.val));
+  }
+  function setAll(fn){ CTRLS.forEach(g=>g.items.forEach(c=>{ P[c.k]=fn(c);
+    const inp=document.getElementById("i-"+c.k); inp.value=P[c.k];
+    document.getElementById("v-"+c.k).textContent=c.fmt(P[c.k]); })); render(); }
+
+  // ---------- render ----------
+  let MODE="abs";
+  const chart=document.getElementById("chart"), tip=document.getElementById("tip");
+
+  function render(){
+    const {rows,m1}=compute();
+    const horizon = m1 ? Math.min(m1,18) : 18;
+    const view = rows.slice(0,horizon);
+
+    // stats
+    const goalRow = m1 ? rows[m1-1] : null;
+    const totalAd = m1 ? rows.slice(0,m1).reduce((s,r)=>s+r.adSpend,0) : rows.reduce((s,r)=>s+r.adSpend,0);
+    const peakAd  = Math.max.apply(null, (m1?rows.slice(0,m1):rows).map(r=>r.adSpend));
+    const paidShare = goalRow ? goalRow.ads/goalRow.signups : (view[view.length-1].ads/view[view.length-1].signups);
+    const stats=[
+      {k:"$1M ARR reached", v: m1? MONTHS[m1-1] : ">24 mo", sub: m1? "month "+m1 : "not reached in 24 mo", hero:true},
+      {k:"Total ad spend to $1M", v: money(totalAd), sub:"across all months to the goal"},
+      {k:"Peak monthly ad spend", v: money(peakAd), sub:"the biggest single month"},
+      {k:"Paid share of signups", v:(paidShare*100).toFixed(0)+"%", sub:"at the $1M month"},
+    ];
+    document.getElementById("stats").innerHTML = stats.map(s=>
+      '<div class="stat'+(s.hero?' hero':'')+'">'+(s.hero?'<span class="rail"></span>':'')+
+      '<span class="k">'+s.k+'</span><span class="v">'+s.v+'</span><span class="sub">'+s.sub+'</span></div>').join("");
+
+    document.getElementById("chart-hint").textContent =
+      (m1? "Months to the $1M-ARR mark (M"+m1+")." : "$1M ARR not reached in 24 months at these settings.")+
+      " Coral = paid ads (the plug).";
+
+    // legend with totals at goal month (or last shown)
+    const legRow = goalRow || view[view.length-1];
+    document.getElementById("legend").innerHTML = CH.map(ch=>
+      '<span class="lg"><span class="sw" style="background:'+cvar(ch.c)+'"></span>'+ch.name+
+      ' <span class="n">'+comma(legRow[ch.k])+'</span></span>').join("");
+
+    drawChart(view, m1);
+
+    // footnote
+    const f=document.getElementById("foot");
+    if(m1){
+      f.innerHTML='At these settings you hit <b>$1M ARR in '+MONTHS[m1-1]+'</b> (month '+m1+'), needing <b>'+
+        comma(goalRow.signups)+' signups</b> that month, <b>'+comma(goalRow.ads)+'</b> of them ('+(paidShare*100).toFixed(0)+
+        '%) from paid ads. Raising conversion shrinks the signups you need; growing organic, creator and the loops shrinks the coral band directly. '+
+        'Family / co-parent seats are revenue-only and are not counted as signups here.';
+    } else {
+      f.innerHTML='<b>$1M ARR is not reached within 24 months</b> at these settings, the new-payer growth rate is the lever that moves the date. Turn it up, or lower the target expectations.';
+    }
+  }
+
+  function drawChart(view, m1){
+    const W=800,H=340, mL=46,mR=14,mT=22,mB=34;
+    const iw=W-mL-mR, ih=H-mT-mB;
+    const n=view.length;
+    const gap = n>12?3:5;
+    const bw = (iw - gap*(n-1))/n;
+
+    const isMix = MODE==="mix";
+    const totals = view.map(r=>CH.reduce((s,ch)=>s+Math.max(0,r[ch.k]),0));
+    const yMax = isMix ? 1 : Math.max.apply(null, totals.map((t,i)=>t)) || 1;
+
+    // nice ticks
+    const ticks=[];
+    if(isMix){ for(let i=0;i<=4;i++) ticks.push(i/4); }
+    else { const step=niceStep(yMax/4); for(let v=0; v<=yMax*1.001; v+=step) ticks.push(v); }
+    const y = v => mT + ih - (v/yMax)*ih;
+
+    let s='';
+    // gridlines + y labels
+    ticks.forEach(t=>{
+      const yy=y(t).toFixed(1);
+      s+='<line class="grid" x1="'+mL+'" x2="'+(W-mR)+'" y1="'+yy+'" y2="'+yy+'"/>';
+      s+='<text class="axis" x="'+(mL-7)+'" y="'+(y(t)+3).toFixed(1)+'" text-anchor="end">'+
+         (isMix? Math.round(t*100)+"%" : kfmt(t))+'</text>';
+    });
+
+    // bars
+    view.forEach((r,i)=>{
+      const x=mL + i*(bw+gap);
+      const tot=totals[i]||1;
+      let acc=0;
+      s+='<g class="bargrp" data-i="'+i+'">';
+      // invisible hit area
+      s+='<rect x="'+x.toFixed(1)+'" y="'+mT+'" width="'+bw.toFixed(1)+'" height="'+ih+'" fill="transparent"/>';
+      CH.forEach(ch=>{
+        let val=Math.max(0,r[ch.k]); if(val<=0) return;
+        const h = isMix ? (val/tot)*ih : (val/yMax)*ih;
+        const yy = mT+ih-acc-h;
+        acc+=h;
+        s+='<rect class="barseg" x="'+x.toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+bw.toFixed(1)+
+           '" height="'+Math.max(0,h).toFixed(1)+'" rx="1" fill="'+cvar(ch.c)+'"/>';
+      });
+      s+='</g>';
+      // month label
+      const mid=(x+bw/2).toFixed(1);
+      s+='<text class="mlabel" x="'+mid+'" y="'+(H-mB+15)+'" text-anchor="middle">'+("M"+r.m)+'</text>';
+      // goal flag
+      if(m1 && r.m===m1){
+        s+='<line x1="'+mid+'" x2="'+mid+'" y1="'+(mT-6)+'" y2="'+mT+'" stroke="'+cvar("--accent")+'" stroke-width="2"/>';
+        s+='<text class="flag" x="'+mid+'" y="'+(mT-9)+'" text-anchor="middle">$1M ARR</text>';
+      }
+    });
+    chart.innerHTML=s;
+
+    // hover
+    chart.querySelectorAll(".bargrp").forEach(g=>{
+      g.addEventListener("mousemove",e=>showTip(e, view[+g.dataset.i]));
+      g.addEventListener("mouseleave",()=>{tip.style.opacity=0;});
+    });
+  }
+
+  function showTip(e, r){
+    const rows=CH.slice().reverse().map(ch=>
+      '<div class="tr"><span class="lbl"><i style="background:'+cvar(ch.c)+'"></i>'+ch.name+'</span>'+
+      '<span class="num">'+comma(r[ch.k])+'</span></div>').join("");
+    tip.innerHTML='<div class="th"><span>Month '+r.m+'</span><span>'+MONTHS[r.m-1]+'</span></div>'+rows+
+      '<div class="tr tot"><span class="lbl">Signups needed</span><span class="num">'+comma(r.signups)+'</span></div>'+
+      '<div class="tr"><span class="lbl">Ad spend</span><span class="num">'+money(r.adSpend)+'</span></div>';
+    const wrap=chart.parentElement.getBoundingClientRect();
+    let lx=e.clientX-wrap.left+14, ty=e.clientY-wrap.top-10;
+    if(lx+190>wrap.width) lx=e.clientX-wrap.left-190;
+    tip.style.left=lx+"px"; tip.style.top=Math.max(0,ty)+"px"; tip.style.opacity=1;
+  }
+
+  function niceStep(x){ const p=Math.pow(10,Math.floor(Math.log10(x||1))); const f=(x||1)/p;
+    const m = f<1.5?1 : f<3?2 : f<7?5 : 10; return m*p; }
+
+  // ---------- theme ----------
+  const root=document.documentElement, tbtn=document.getElementById("theme");
+  function applyTheme(t){ if(t) root.setAttribute("data-theme",t);  render(); }
+  function curDark(){ const a=root.getAttribute("data-theme"); if(a) return a==="dark";
+    return window.matchMedia("(prefers-color-scheme:dark)").matches; }
+  tbtn.addEventListener("click",()=>applyTheme(curDark()?"light":"dark"));
+  window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{ if(!root.getAttribute("data-theme")){  render(); }});
+
+  // mode toggle
+  document.getElementById("mode").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    MODE=b.dataset.mode;
+    document.querySelectorAll("#mode button").forEach(x=>x.classList.toggle("on",x===b));
+    render();
+  });
+
+  buildControls();
+  
+  render();
+})();
+</script>
